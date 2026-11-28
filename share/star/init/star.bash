@@ -41,6 +41,26 @@ export __STAR_ENABLE_ALIASES="${__STAR_ENABLE_ALIASES:-"yes"}"
 # Enable (yes) or disable (no) whether "star load" with no arguments is equivalent to "star list" or causes an error
 export __STAR_ENABLE_LOADLISTS="${__STAR_ENABLE_LOADLISTS:-"yes"}"
 
+# Get the environment variable name corresponding to a star name
+# The name is converted to uppercase, and all non-alphanumeric characters are replaced by underscores.
+# Leading, trailing and duplicate underscores are removed, and the prefix "STAR_" is added to the beginning of the name.
+# Usage: __star_derive_envvar_name <star_name>
+__star_derive_envvar_name()
+{
+    local star_name=$1
+    local star_env_var_prefix="STAR_"
+
+    # convert name to a suitable environment variable name
+    # echo "${star_env_var_prefix}$(command echo "$star_name" | command tr ' +-.!?():,;=' '_' | command tr --complement --delete "a-zA-Z0-9_" | command tr '[:lower:]' '[:upper:]')"
+    star_name="$(command echo "$star_name" | command tr ' +-.!?():,;=' '_' | command tr --complement --delete "a-zA-Z0-9_" | command tr '[:lower:]' '[:upper:]' | command tr --squeeze-repeats '_')"
+
+    # remove leading and trailing underscores
+    star_name="${star_name##_}"
+    star_name="${star_name%%_}"
+
+    echo "${star_env_var_prefix}${star_name}"
+}
+
 _star_set_variable()
 {
     if [[ "$__STAR_ENABLE_ENVVARS" != "yes" ]]; then
@@ -56,10 +76,7 @@ _star_set_variable()
 
     star_name="${star_name//${star_dir_separator}/_}"
 
-    # convert name to a suitable environment variable name
-    star_name=$(command echo "$star_name" | command tr ' +-.!?():,;=' '_' | command tr --complement --delete "a-zA-Z0-9_" | command tr '[:lower:]' '[:upper:]')
-
-    env_var_name="${star_env_var_prefix}${star_name}"
+    env_var_name="$(__star_derive_envvar_name "$star_name")"
 
     if command env | command grep "^${env_var_name}=" >& /dev/null; then
         return
@@ -82,7 +99,7 @@ _star_unset_variable()
     local star_env_var_prefix="STAR_"
 
     # convert name to a suitable environment variable name
-    env_var_name="${star_env_var_prefix}$(command echo "$star_name" | command tr ' +-.!?():,;=' '_' | command tr --complement --delete "a-zA-Z0-9_" | command tr '[:lower:]' '[:upper:]')"
+    env_var_name="$(__star_derive_envvar_name "$star_name")"
 
     # get the value of the environment variable corresponding to the star name
     local env_var_value
