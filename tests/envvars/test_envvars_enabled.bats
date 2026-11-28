@@ -68,6 +68,36 @@ teardown() { teardown_common; }
   [[ "$output" == "${STAR_ENVVAR_PREFIX}FOO=$TEST_ROOT/foo" ]]
 }
 
+@test "env vars enabled - the environment variable name format is correct for various star names" {
+  # the name should contain only uppercase letters, numbers, and underscores
+  # other characters should be replaced by underscores, and multiple underscores should be replaced by a single underscore
+  # there should be no leading or trailing underscores
+
+  mkdir "$TEST_ROOT/foo"
+  star add "$TEST_ROOT/foo" "my star"
+
+  run list_envvars
+  [ "$status" -eq 0 ]
+  # check that the environment variable has the correct name and value
+  [[ "$output" == "${STAR_ENVVAR_PREFIX}MY_STAR=$TEST_ROOT/foo" ]]
+
+  star reset --force
+  star add "$TEST_ROOT/foo" "my/star"
+
+  run list_envvars
+  [ "$status" -eq 0 ]
+  # check that the environment variable has the correct name and value
+  [[ "$output" == "${STAR_ENVVAR_PREFIX}MY_STAR=$TEST_ROOT/foo" ]]
+
+  star reset --force
+  star add "$TEST_ROOT/foo" ' .-!my?;&°*star:'
+
+  run list_envvars
+  [ "$status" -eq 0 ]
+  # check that the environment variable has the correct name and value
+  [[ "$output" == "${STAR_ENVVAR_PREFIX}MY_STAR=$TEST_ROOT/foo" ]]
+}
+
 @test "env vars enabled - 'star add' does not override existing environment variables" {
   export "${STAR_ENVVAR_PREFIX}FOO=/some/other/path"
   mkdir "$TEST_ROOT/foo"
