@@ -346,7 +346,7 @@ Installation steps are the following:
 #### Recommended user installation (from release) <!-- omit from toc -->
 
 ```sh
-version=2.2.0
+version=2.2.1
 curl -L -o "star-${version}.tar.gz" "https://github.com/Fruchix/star/releases/download/v${version}/star-${version}.tar.gz"
 tar xvf "star-${version}.tar.gz"
 cd "star-${version}"
@@ -372,7 +372,7 @@ echo -e '\neval "$(command star init zsh)"' >> ~/.zshrc
 #### Recommended system installation (from release) <!-- omit from toc -->
 
 ```sh
-version=2.2.0
+version=2.2.1
 curl -L -o "star-${version}.tar.gz" "https://github.com/Fruchix/star/releases/download/v${version}/star-${version}.tar.gz"
 tar xvf "star-${version}.tar.gz"
 cd "star-${version}"
